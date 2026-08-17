@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Access Logs - ANPR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            ANPR Security Monitor
+        </div>
+        <div class="nav-links">
+            <a href="/">Live Feed</a>
+            <a href="/logs" class="active">Security Logs</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div class="card" style="margin-top: 1rem;">
+            <div class="card-title">Search Vehicle Access Logs</div>
+            
+            <form action="/logs" method="GET" class="search-box">
+                <input type="text" name="q" placeholder="Search by Plate Number (e.g. KA01), Vehicle Type, or Plate Category..." value="{{ query }}">
+                <button type="submit" class="btn">Search Logs</button>
+            </form>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Entry Timestamp</th>
+                            <th>Vehicle Type</th>
+                            <th>Plate Category</th>
+                            <th>Number Plate Text</th>
+                            <th>Access Clearance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if logs %}
+                            {% for log in logs %}
+                            <tr>
+                                <td>#{{ log.id }}</td>
+                                <td>{{ log.timestamp }}</td>
+                                <td><strong>{{ log.vehicle_type }}</strong></td>
+                                <td><span class="badge badge-warning">{{ log.plate_type }}</span></td>
+                                <td><code style="color: var(--primary); font-size: 1.05rem;">{{ log.plate_text }}</code></td>
+                                <td><span class="badge badge-success">{{ log.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">No records found matching your query.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

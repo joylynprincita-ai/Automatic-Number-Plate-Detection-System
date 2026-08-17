@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANPR Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            ANPR Security Monitor
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Live Feed</a>
+            <a href="/logs">Security Logs</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Summary Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div>
+                    <div class="val">{{ total_vehicles }}</div>
+                    <div class="label">Total Detections Logged</div>
+                </div>
+                <div class="stat-icon">🚗</div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="val">{{ flagged_vehicles }}</div>
+                    <div class="label">Flagged Security Alerts</div>
+                </div>
+                <div class="stat-icon" style="color: var(--danger); background: rgba(239,68,68,0.15);">⚠️</div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <div class="val">ACTIVE</div>
+                    <div class="label">ML Model & Camera Stream</div>
+                </div>
+                <div class="stat-icon" style="color: var(--success); background: rgba(16,185,129,0.15);">📹</div>
+            </div>
+        </div>
+
+        <!-- Video Stream & Info Column -->
+        <div class="dashboard-grid">
+            
+            <!-- Live Feed Video Player -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Real-Time Detection Stream</span>
+                    <span class="badge badge-success">LIVE ML INFERENCE</span>
+                </div>
+                <div class="video-container">
+                    <img src="{{ url_for('video_feed') }}" alt="ANPR Stream">
+                </div>
+            </div>
+
+            <!-- Quick Specs Card -->
+            <div class="card">
+                <div class="card-title">System Status</div>
+                <ul style="list-style: none; color: var(--text-muted);">
+                    <li style="margin-bottom: 0.75rem;"><strong>Model:</strong> TensorFlow Lite (2023)</li>
+                    <li style="margin-bottom: 0.75rem;"><strong>Supported Classes:</strong> Car, Bus, Truck, Pickup, 2-Wheeler, Rickshaw</li>
+                    <li style="margin-bottom: 0.75rem;"><strong>Plate Types:</strong> Standard, Commercial (Yellow), EV (Electric), Govt (Red)</li>
+                    <li style="margin-bottom: 0.75rem;"><strong>OCR Status:</strong> Enabled</li>
+                    <li style="margin-bottom: 0.75rem;"><strong>Database:</strong> SQLite Security Log</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Recent Logs Table -->
+        <div class="card">
+            <div class="card-title">
+                <span>Recent Security Access Logs</span>
+                <a href="/logs" class="btn">View All Logs</a>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Vehicle Type</th>
+                            <th>Plate Type</th>
+                            <th>Plate Number</th>
+                            <th>Security Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if logs %}
+                            {% for log in logs %}
+                            <tr>
+                                <td>#{{ log.id }}</td>
+                                <td>{{ log.timestamp }}</td>
+                                <td><strong>{{ log.vehicle_type }}</strong></td>
+                                <td><span class="badge badge-warning">{{ log.plate_type }}</span></td>
+                                <td><code style="color: var(--primary); font-size: 1.05rem;">{{ log.plate_text }}</code></td>
+                                <td><span class="badge badge-success">{{ log.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--text-muted);">No entries recorded yet. Stream active.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
